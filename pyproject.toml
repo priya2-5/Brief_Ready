@@ -1,3 +1,15 @@
 
+[project]
+name = "brief-ready"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "httpx",
+    "pydantic>=2.0",
+    "python-dotenv",
+]
+
 [tool.vercel]
 entrypoint = "backend.main:app"
