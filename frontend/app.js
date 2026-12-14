@@ -285,17 +285,25 @@ async function showProject(id) {
   const brief = p.brief || { confirmed: [], unclear: [], questions: [] };
   const lines = (arr) => esc((arr || []).join("\n"));
 
-  const taskItems = p.tasks.map((t) => `
-    <li class="${t.parent_id ? "sub" : ""}">
-      <span class="badge ${t.priority}">${esc(t.priority)}</span>
-      <strong>${esc(t.title)}</strong>
-      ${t.est_hours ? `<small>${t.est_hours} h</small>` : ""}
-      ${t.due_date ? `<small>due ${esc(t.due_date)}</small>` : ""}
-      <select data-status="${t.id}">
-        ${["todo", "doing", "done"].map((s) => `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}
-      </select>
-      <button class="danger" data-del-task="${t.id}">x</button>
-    </li>`).join("");
+  
+const taskItems = p.tasks.map((t) => `
+  <li class="${t.parent_id ? "sub" : ""}">
+    <span class="badge ${t.priority}">${esc(t.priority)}</span>
+    <strong>${esc(t.title)}</strong>
+    ${t.est_hours ? `<small>${t.est_hours} h</small>` : ""}
+    ${t.due_date ? `<small>due ${esc(t.due_date)}</small>` : ""}
+
+    <button type="button" class="secondary" data-edit-task="${t.id}">Edit</button>
+
+    <select data-status="${t.id}">
+      ${["todo", "doing", "done"].map((s) =>
+        `<option ${s === t.status ? "selected" : ""}>${s}</option>`
+      ).join("")}
+    </select>
+
+    <button class="danger" data-del-task="${t.id}">x</button>
+  </li>`).join("");
+
 
   const paymentRows = p.payments.map((pay) => `
     <tr class="${pay.overdue ? "overdue" : ""}">
@@ -457,6 +465,56 @@ async function showProject(id) {
   });
 
 
+  
+  // Edit main tasks and subtasks
+  document.querySelectorAll("[data-edit-task]").forEach((btn) => {
+    btn.onclick = run(async () => {
+      const t = p.tasks.find((x) => x.id == btn.dataset.editTask);
+      if (!t) return;
+
+      const title = prompt("Task title:", t.title);
+      if (title === null) return;
+      if (!title.trim()) {
+        toast("Task title cannot be empty");
+        return;
+      }
+
+      const description = prompt("Description:", t.description || "");
+      if (description === null) return;
+
+      const priority = prompt("Priority (low, medium, high):", t.priority);
+      if (priority === null) return;
+      if (!["low", "medium", "high"].includes(priority.toLowerCase())) {
+        toast("Enter low, medium, or high");
+        return;
+      }
+
+      const hours = prompt("Estimated hours:", t.est_hours ?? 1);
+      if (hours === null) return;
+
+      const startDate = prompt("Start date (YYYY-MM-DD):", t.start_date || "");
+      if (startDate === null) return;
+
+      const dueDate = prompt("Due date (YYYY-MM-DD):", t.due_date || "");
+      if (dueDate === null) return;
+
+      await api(`/tasks/${t.id}`, {
+        method: "PUT",
+        body: {
+          ...taskBody(t),
+          title: title.trim(),
+          description,
+          priority: priority.toLowerCase(),
+          est_hours: Number(hours),
+          start_date: startDate || null,
+          due_date: dueDate || null
+        }
+      });
+
+      toast("Task updated successfully");
+      showProject(id);
+    });
+  });
 
   // Tasks
   $("#task-form").onsubmit = run(async (e) => {

@@ -96,7 +96,7 @@ Optional Gemini-based analysis is included for selected AI-powered features, sub
 
 **My contribution:** Worked on the BriefReady application, including registration and login, project and client-related pages, saving client requests, and Python rule-based requirements analysis.
 
-**Teammate's contribution:** Worked on the BriefReady application, including registration and login, project and client-related pages, saving client requests, and Python rule-based requirements analysis.
+**Teammate's contribution:** Contributed to the Round 1 proposal.
 
 
 ## AI Use
