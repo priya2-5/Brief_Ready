@@ -13,8 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from typing import Optional, Literal
 
-import ai
-from db import get_db, init_db
+from . import ai
+from .db import get_db, init_db
 
 app = FastAPI(title="BriefReady")
 init_db()
